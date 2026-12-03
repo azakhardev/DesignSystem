@@ -18,6 +18,7 @@
   - [x] Make SidebarItem focusable and ~~navigatable using keys~~.
   - [x] Add isActive for `SidebarItem` Component
   - [x] Update storybook, so user can see code used for `DemoSidebarContent` Component in stories
+  - [ ] Enable sidebar resizing
 - [x] Spinner – Loading indicators: Orbital, Classic, Dots and Page Loader.
 - [x] Alert – Static feedback messages: Error, Warning, Info, Success, No Data.
 - [x] Layout primitives - A simple system to constrain width (Container) or handle flexbox layouts (Group or Stack).
