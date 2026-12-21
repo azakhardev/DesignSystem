@@ -8,6 +8,21 @@ const preview: Preview = {
       codePanel: true,
     },
 
+    options: {
+      storySort: {
+        order: [
+          "Welcome",
+          "Data Display",
+          "Feedback",
+          "Form",
+          "Layout",
+          "Navigation",
+          "Overlays",
+          "Primitives",
+        ],
+      },
+    },
+
     controls: {
       matchers: {
         color: /(background|color)$/i,
@@ -26,8 +41,8 @@ const preview: Preview = {
       // 'todo' - show a11y violations in the test UI only
       // 'error' - fail CI on a11y violations
       // 'off' - skip a11y checks entirely
-      test: "todo"
-    }
+      test: "todo",
+    },
   },
   decorators: [
     withThemeByClassName({
