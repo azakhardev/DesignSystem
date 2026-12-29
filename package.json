@@ -1,6 +1,10 @@
 {
   "name": "@artemdev04/design-system",
   "version": "2.2.2",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/azakhardev/DesignSystem.git"
+  },
   "type": "module",
   "main": "./dist/index.umd.js",
   "module": "./dist/index.mjs",
