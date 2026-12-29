@@ -182,6 +182,36 @@ export const LeftPanel: Story = {
 };
 
 /**
+ * Use `asChild` to render `SidebarItem` as a link, for example from your router.
+ * The icon, active state and collapsing work the same way as with a button.
+ */
+export const LinkItems: Story = {
+  play: async function ({ canvas }) {
+    const link = canvas.getByRole("link", { name: "Dashboard" });
+
+    expect(link).toHaveAttribute("href", "#dashboard");
+    expect(link).toHaveClass("flex", "bg-info-surface");
+    expect(link.querySelector("svg")).toBeInTheDocument();
+  },
+  render: (args) => (
+    <div className="flex h-screen w-full bg-app-background overflow-hidden">
+      <Sidebar {...args}>
+        <SidebarContent>
+          <SidebarBody>
+            <SidebarItem asChild icon={<Home />} isActive title="Dashboard">
+              <a href="#dashboard">Dashboard</a>
+            </SidebarItem>
+            <SidebarItem asChild icon={<Settings />} title="Settings">
+              <a href="#settings">Settings</a>
+            </SidebarItem>
+          </SidebarBody>
+        </SidebarContent>
+      </Sidebar>
+    </div>
+  ),
+};
+
+/**
  * The sidebar can be positioned on the right side by setting the `side` prop
  * on `SidebarContent`. But you still need to keep in mind HTML flow.
  *

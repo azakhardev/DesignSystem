@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Settings, User } from "lucide-react";
 import React from "react";
+import { expect, waitFor } from "storybook/test";
 
 import { Button } from "../Button";
 import { Popover, PopoverContent, PopoverTrigger } from "./Popover";
@@ -103,12 +104,32 @@ export const HoverMode: Story = {
 
 /**
  * Setting `mode="click"` changes the interaction model entirely.
- * * The popover will only open when clicked, and will remain open until the user clicks outside the wrapper
- * or tabs away to a completely different element.
+ * * The popover will only open when clicked, and will remain open until the user clicks the trigger again,
+ * clicks outside the wrapper, presses Escape or tabs away to a completely different element.
  */
 export const ClickMode: Story = {
   args: {
     mode: "click",
+  },
+  play: async function ({ canvas, userEvent }) {
+    const trigger = canvas.getByRole("button", { name: /Open Profile/ });
+    const expectClosed = () =>
+      waitFor(() =>
+        expect(canvas.queryByText("John Doe")).not.toBeInTheDocument(),
+      );
+
+    await userEvent.click(trigger);
+    expect(await canvas.findByText("John Doe")).toBeInTheDocument();
+
+    // Clicking the trigger again closes the popover
+    await userEvent.click(trigger);
+    await expectClosed();
+
+    // Escape closes it as well
+    await userEvent.click(trigger);
+    expect(await canvas.findByText("John Doe")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await expectClosed();
   },
   render: (args) => {
     return (

@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { CheckIcon, ChevronRightIcon, CircleDotIcon } from "lucide-react";
-import { createContext, use, useEffect, useRef, useState } from "react";
+import { createContext, use, useEffect, useId, useRef, useState } from "react";
 
 import { useEscapeKey } from "../../hooks/useEscapeKey";
 import { useOnClickOutside } from "../../hooks/useOnClickOutside";
@@ -8,6 +8,7 @@ import Slot from "../../lib/Slot";
 import { cn } from "../../lib/utils";
 
 type DropdownContextType = {
+  id: string;
   open: boolean;
   onOpenChange: (v: boolean) => void;
   triggerAction: "click" | "hover";
@@ -39,6 +40,7 @@ function Dropdown({
   ...props
 }: DropdownProps) {
   const [isOpen, setIsOpen] = useState<boolean>(open ?? false);
+  const id = useId();
 
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isControlled = open !== undefined;
@@ -73,7 +75,12 @@ function Dropdown({
 
   return (
     <DropdownContextType.Provider
-      value={{ onOpenChange: handleOpen, open: dropdownIsOpen, triggerAction }}
+      value={{
+        id,
+        onOpenChange: handleOpen,
+        open: dropdownIsOpen,
+        triggerAction,
+      }}
     >
       <div
         className={cn("relative flex flex-col gap-1", className)}
@@ -101,7 +108,7 @@ function DropdownTrigger({
   onClick,
   ...props
 }: DropdownTriggerProps) {
-  const { onOpenChange, open, triggerAction } = useDropdown();
+  const { id, onOpenChange, open, triggerAction } = useDropdown();
 
   const Comp = asChild ? Slot : "button";
 
@@ -109,7 +116,7 @@ function DropdownTrigger({
     onClick?.(ev);
 
     if (triggerAction === "click") {
-      onOpenChange(true);
+      onOpenChange(!open);
     }
   }
 
@@ -121,6 +128,7 @@ function DropdownTrigger({
         "p-2 bg-surface hover:bg-surface-secondary rounded-md border transition-all border-border-strong",
         className,
       )}
+      data-dropdown-trigger={id}
       onClick={handleClick}
       type="button"
       {...props}
@@ -233,10 +241,16 @@ function DropdownMenu({
   position,
   ...props
 }: DropdownMenuProps) {
-  const { onOpenChange, open } = useDropdown();
+  const { id, onOpenChange, open } = useDropdown();
   const ref = useRef<HTMLDivElement>(null);
 
-  useOnClickOutside(ref, () => onOpenChange(false));
+  useOnClickOutside(ref, (ev) => {
+    // The trigger closes the menu itself; closing it here would make the click reopen it
+    const isTrigger = (ev.target as Element).closest(
+      `[data-dropdown-trigger="${id}"]`,
+    );
+    if (!isTrigger) onOpenChange(false);
+  });
   useEscapeKey(() => onOpenChange(false));
 
   useEffect(() => {

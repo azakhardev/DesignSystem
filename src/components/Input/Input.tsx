@@ -38,7 +38,7 @@ function Input({
         )}
       >
         {icon && (
-          <div className="text-text flex pr-1 border-r-2 border-text">
+          <div className="text-text flex pr-1 border-r border-border">
             {icon}
           </div>
         )}

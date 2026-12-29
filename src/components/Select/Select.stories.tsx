@@ -85,6 +85,18 @@ export const Default: Story = {
     await userEvent.click(canvas.getByRole("option", { name: /Apple/i }));
 
     expect(trigger).toHaveTextContent(/Apple/i);
+
+    // Clicking the trigger again closes the list
+    await userEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(trigger);
+    expect(canvas.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    // Clicking outside closes it as well
+    await userEvent.click(trigger);
+    await userEvent.click(document.body);
+    expect(canvas.queryByRole("listbox")).not.toBeInTheDocument();
   },
   render: (args) => {
     return (
@@ -273,6 +285,36 @@ export const Controlled: Story = {
       </div>
     );
   },
+};
+
+/**
+ * Use `asChild` to render your own element as the trigger.
+ * Leave it empty to show the selected value or the placeholder.
+ */
+export const CustomTrigger: Story = {
+  play: async function ({ canvas, userEvent }) {
+    const trigger = canvas.getByRole("button", { name: "Choose a size..." });
+
+    expect(trigger).toHaveClass("flex", "border-dashed");
+    expect(trigger.querySelector("svg")).toBeInTheDocument();
+
+    await userEvent.click(trigger);
+    await userEvent.click(canvas.getByRole("option", { name: "Large" }));
+    expect(trigger).toHaveTextContent("large");
+  },
+  render: () => (
+    <div className="w-64">
+      <Select>
+        <SelectTrigger asChild placeholder="Choose a size...">
+          <button className="border-dashed" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="small">Small</SelectItem>
+          <SelectItem value="large">Large</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+  ),
 };
 
 /**

@@ -13,8 +13,8 @@
   top: 0.5rem;
   bottom: 0.5rem;
   right: 0px;
-  width: 2px;
-  background-color: hsl(var(--text-main));
+  width: 1px;
+  background-color: hsl(var(--border-strong));
 }
 
 .table-head:last-child::after {
@@ -28,7 +28,7 @@
 
 .table-cell {
   position: relative;
-  border-bottom: 1px solid hsl(var(--border-strong));
+  border-bottom: 1px solid hsl(var(--border-main));
 }
 
 .table-row:last-child .table-cell {
@@ -42,7 +42,7 @@
   top: 0.25rem;
   bottom: 0.25rem;
   right: 0px;
-  width: 2px;
+  width: 1px;
   background-color: hsl(var(--border-main));
 }
 

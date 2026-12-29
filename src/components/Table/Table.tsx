@@ -55,7 +55,7 @@ function TableHeader({
   return (
     <thead
       className={cn(
-        "bg-disabled-border text-text border-b border-border-strong",
+        "bg-surface-secondary text-text border-b border-border",
         className,
       )}
       {...props}
@@ -92,7 +92,7 @@ function TableRow({
   return (
     <tr
       className={cn(
-        "bg-surface hover:bg-info-surface",
+        "bg-surface hover:bg-primary/10 dark:hover:bg-surface-subtle",
         styles["table-row"],
         className,
       )}

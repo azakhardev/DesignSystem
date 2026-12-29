@@ -237,7 +237,7 @@ function DialogHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-1 border-b-2 border-text pb-1 mb-3",
+        "flex flex-col gap-1 border-b border-border pb-1 mb-3",
         className,
       )}
       ref={ref}
@@ -263,7 +263,7 @@ function DialogFooter({
 }: DialogFooterProps) {
   return (
     <div
-      className={cn("flex border-y-2 border-text p-2 my-2", className)}
+      className={cn("flex border-y border-border p-2 my-2", className)}
       ref={ref}
       {...props}
     >

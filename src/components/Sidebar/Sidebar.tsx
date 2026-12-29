@@ -9,6 +9,7 @@ import React, {
 } from "react";
 
 import { useIsMobile } from "../../hooks/useIsMobile";
+import { renderSlotContent } from "../../lib/renderSlotContent";
 import Slot from "../../lib/Slot";
 import { cn } from "../../lib/utils";
 import { Dialog, DialogContent } from "../Dialog";
@@ -171,7 +172,7 @@ function SidebarContent({
   return (
     <aside
       className={cn(
-        "group/sidebar overflow-hidden inset-y-0 z-30 flex flex-col h-screen bg-surface border-border-strong transition-[width] duration-300 ease-in-out",
+        "group/sidebar overflow-hidden inset-y-0 z-30 flex flex-col h-screen bg-surface border-border transition-[width] duration-300 ease-in-out",
         side === "left" ? "border-r left-0" : "border-l right-0",
         className,
       )}
@@ -196,7 +197,7 @@ function SidebarHeader({
   return (
     <div
       className={cn(
-        "flex flex-col p-2 shrink-0 border-b-2 border-border",
+        "flex flex-col p-2 shrink-0 border-b border-border",
         className,
       )}
       {...props}
@@ -318,6 +319,24 @@ function SidebarItem({
 
   const Comp = asChild ? Slot : "button";
 
+  const renderContent = (label: React.ReactNode) => (
+    <>
+      <div className="shrink-0 flex items-center justify-center group-data-[collapsed=true]/sidebar:text-text/80">
+        {icon}
+      </div>
+
+      <div
+        className={cn(
+          "whitespace-nowrap overflow-hidden transition-all duration-300",
+          "group-data-[collapsed=true]/sidebar:w-0 group-data-[collapsed=true]/sidebar:opacity-0",
+          "group-data-[collapsed=false]/sidebar:w-auto group-data-[collapsed=false]/sidebar:opacity-100",
+        )}
+      >
+        {label}
+      </div>
+    </>
+  );
+
   return (
     <Tooltip closeDelayDuration={50} delayDuration={150}>
       <TooltipTrigger asChild>
@@ -331,19 +350,7 @@ function SidebarItem({
           )}
           {...props}
         >
-          <div className="shrink-0 flex items-center justify-center group-data-[collapsed=true]/sidebar:text-text/80">
-            {icon}
-          </div>
-
-          <div
-            className={cn(
-              "whitespace-nowrap overflow-hidden transition-all duration-300",
-              "group-data-[collapsed=true]/sidebar:w-0 group-data-[collapsed=true]/sidebar:opacity-0",
-              "group-data-[collapsed=false]/sidebar:w-auto group-data-[collapsed=false]/sidebar:opacity-100",
-            )}
-          >
-            {children}
-          </div>
+          {renderSlotContent(asChild, children, renderContent)}
         </Comp>
       </TooltipTrigger>
       {collapsed && title && (
@@ -361,7 +368,7 @@ function SidebarFooter({
   return (
     <div
       className={cn(
-        "flex flex-col p-2 mt-auto shrink-0 border-t-2 border-border",
+        "flex flex-col p-2 mt-auto shrink-0 border-t border-border",
         className,
       )}
       {...props}

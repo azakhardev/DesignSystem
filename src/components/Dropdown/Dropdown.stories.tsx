@@ -192,6 +192,21 @@ export const Placement: Story = {
       },
     },
   },
+  play: async function ({ canvas, userEvent }) {
+    const trigger = canvas.getByRole("button", { name: /Position/ });
+
+    await userEvent.click(trigger);
+    expect(await screen.findByRole("menu")).toBeInTheDocument();
+
+    // Clicking the trigger again closes the menu
+    await userEvent.click(trigger);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+
+    // Clicking outside closes it as well
+    await userEvent.click(trigger);
+    await userEvent.click(document.body);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  },
   render: () => (
     <Dropdown>
       <DropdownTrigger>Position: Top Center</DropdownTrigger>

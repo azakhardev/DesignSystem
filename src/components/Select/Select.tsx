@@ -10,6 +10,7 @@ import {
 
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { useOnClickOutside } from "../../hooks/useOnClickOutside";
+import { renderSlotContent } from "../../lib/renderSlotContent";
 import Slot from "../../lib/Slot";
 import { cn } from "../../lib/utils";
 
@@ -60,6 +61,10 @@ function Select({
     mode === "multiple" ? [] : "",
   );
   const [isOpen, setIsOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  // Includes the trigger, which closes the list itself
+  useOnClickOutside(wrapperRef, () => setIsOpen(false));
 
   const selectValue = value !== undefined ? value : internalValue;
 
@@ -92,7 +97,11 @@ function Select({
         value: selectValue,
       }}
     >
-      <div className={cn("relative flex flex-col", className)} {...props}>
+      <div
+        className={cn("relative flex flex-col", className)}
+        ref={wrapperRef}
+        {...props}
+      >
         {children}
       </div>
 
@@ -143,12 +152,12 @@ function SelectTrigger({
   valueFormatter,
   ...props
 }: SelectTriggerProps) {
-  const { onOpenChange, value } = useSelectContext();
+  const { onOpenChange, open, value } = useSelectContext();
 
   const Comp = asChild ? Slot : "button";
 
-  function handleOpen() {
-    onOpenChange(true);
+  function handleClick() {
+    onOpenChange(!open);
   }
 
   const isArray = Array.isArray(value);
@@ -175,18 +184,24 @@ function SelectTrigger({
   }
   return (
     <Comp
+      aria-expanded={open}
+      aria-haspopup="listbox"
       className={cn(
         "flex min-w-37.5 items-center justify-between p-2 border-border border bg-input-background cursor-pointer rounded-sm focus:outline-hidden focus:ring-2 focus:ring-input-focus hover:bg-input-hover transition-colors",
         !hasValue && "text-text-secondary",
         className,
       )}
-      onClick={handleOpen}
+      onClick={handleClick}
       type="button"
       {...props}
     >
-      <span className="truncate">{children ?? displayedContent}</span>
+      {renderSlotContent(asChild, children, (label) => (
+        <>
+          <span className="truncate">{label ?? displayedContent}</span>
 
-      <ChevronDown className="ml-2 opacity-50 text-xs" />
+          <ChevronDown className="ml-2 opacity-50 text-xs" />
+        </>
+      ))}
     </Comp>
   );
 }
@@ -200,7 +215,6 @@ function SelectContent({
   const isMobile = useIsMobile();
   const ref = useRef<HTMLDivElement>(null);
 
-  useOnClickOutside(ref, () => onOpenChange(false));
   useEffect(() => {
     if (!open) return;
 

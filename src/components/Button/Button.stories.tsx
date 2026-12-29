@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 
 import { Button } from "./Button";
 
@@ -174,12 +175,34 @@ export const AnimatedEffect: Story = {
   ),
 };
 
+/** A loading button is always disabled, even with `disabled={false}`. */
 export const Loading: Story = {
   args: {
     children: "Click me",
+    disabled: false,
     loading: true,
     loadingText: "Loading...",
     variant: "primary",
+  },
+  play: async function ({ canvas }) {
+    expect(canvas.getByRole("button")).toBeDisabled();
+  },
+};
+
+/** With `asChild`, the spinner replaces the content of your element and the styles stay. */
+export const LoadingAsChild: Story = {
+  args: {
+    asChild: true,
+    children: <a href="#details">Open details</a>,
+    loading: true,
+    loadingText: "Loading...",
+    variant: "primary",
+  },
+  play: async function ({ canvas }) {
+    const link = canvas.getByRole("link", { name: "Loading..." });
+
+    expect(link).toHaveClass("flex", "rounded-sm");
+    expect(link.querySelector("svg")).toBeInTheDocument();
   },
 };
 

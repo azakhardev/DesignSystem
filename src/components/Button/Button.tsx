@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { LoaderCircle } from "lucide-react";
 
+import { renderSlotContent } from "../../lib/renderSlotContent";
 import Slot from "../../lib/Slot";
 import { cn } from "../../lib/utils";
 import styles from "./Button.module.css";
@@ -74,6 +75,7 @@ function Button({
   asChild,
   children,
   className,
+  disabled,
   effect,
   loading,
   loadingText,
@@ -87,18 +89,18 @@ function Button({
   return (
     <Comp
       className={cn(buttonVariants({ effect, shape, variant }), className)}
-      disabled={loading}
+      disabled={loading || disabled}
       ref={ref}
       {...props}
     >
-      {loading ? (
-        <>
-          <LoaderCircle className="animate-spin" />{" "}
-          <span>{loadingText}</span>{" "}
-        </>
-      ) : (
-        children
-      )}
+      {loading
+        ? renderSlotContent(asChild, children, () => (
+            <>
+              <LoaderCircle className="animate-spin" />{" "}
+              <span>{loadingText}</span>{" "}
+            </>
+          ))
+        : children}
     </Comp>
   );
 }

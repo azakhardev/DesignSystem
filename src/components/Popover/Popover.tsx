@@ -8,6 +8,7 @@ import React, {
   useState,
 } from "react";
 
+import { useEscapeKey } from "../../hooks/useEscapeKey";
 import Slot from "../../lib/Slot";
 import { cn } from "../../lib/utils";
 import styles from "./Popover.module.css";
@@ -71,6 +72,11 @@ function Popover({
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [visible]);
+
+  useEscapeKey(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setVisible(false);
+  });
 
   useEffect(() => {
     return () => {
@@ -177,13 +183,14 @@ function PopoverTrigger({
   style,
   ...props
 }: PopoverTriggerProps) {
-  const { handleEnter, handleLeave, id, mode, setVisible } = usePopover();
+  const { handleEnter, handleLeave, id, mode, setVisible, visible } =
+    usePopover();
 
   const Comp = asChild ? Slot : "button";
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
     if (mode === "click") {
-      setVisible(true);
+      setVisible(!visible);
     }
     if (onClick) onClick(e);
   };
