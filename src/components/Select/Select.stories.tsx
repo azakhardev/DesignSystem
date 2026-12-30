@@ -4,6 +4,14 @@ import { expect } from "storybook/test";
 
 import { Label } from "../Label";
 import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../Table";
+import {
   Select,
   SelectContent,
   SelectGroup,
@@ -344,4 +352,47 @@ export const RichFormatting: Story = {
       </div>
     );
   },
+};
+
+/**
+ * The list is drawn above its surroundings, so a table or another scrolling parent does not cut it off.
+ * It opens upwards when there is no room below.
+ */
+export const InsideTable: Story = {
+  play: async function ({ canvas, userEvent }) {
+    await userEvent.click(canvas.getByRole("button"));
+    const option = canvas.getByRole("option", { name: "Viewer" });
+
+    // The point is covered by the option only if the table does not cut it off
+    const { height, left, top, width } = option.getBoundingClientRect();
+    const visible = document.elementFromPoint(left + width / 2, top + height / 2);
+    expect(option.contains(visible)).toBe(true);
+  },
+  render: () => (
+    <div className="w-96">
+      <Table>
+        <TableHeader>
+          <tr>
+            <TableHead>Name</TableHead>
+            <TableHead>Role</TableHead>
+          </tr>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>John</TableCell>
+            <TableCell>
+              <Select value="admin">
+                <SelectTrigger />
+                <SelectContent>
+                  <SelectItem value="admin">Admin</SelectItem>
+                  <SelectItem value="editor">Editor</SelectItem>
+                  <SelectItem value="viewer">Viewer</SelectItem>
+                </SelectContent>
+              </Select>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </div>
+  ),
 };

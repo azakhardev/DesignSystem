@@ -4,6 +4,7 @@ import {
   type Ref,
   use,
   useEffect,
+  useId,
   useRef,
   useState,
 } from "react";
@@ -13,8 +14,10 @@ import { useOnClickOutside } from "../../hooks/useOnClickOutside";
 import { renderSlotContent } from "../../lib/renderSlotContent";
 import Slot from "../../lib/Slot";
 import { cn } from "../../lib/utils";
+import styles from "./Select.module.css";
 
 type SelectContextType = {
+  anchorName: string;
   value: string | string[];
   onSelect: (v: string) => void;
   open: boolean;
@@ -54,6 +57,7 @@ function Select({
   name,
   onSelect,
   ref,
+  style,
   value,
   ...props
 }: SelectProps) {
@@ -62,6 +66,7 @@ function Select({
   );
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const anchorName = `--select-${useId().replace(/\W/g, "")}`;
 
   // Includes the trigger, which closes the list itself
   useOnClickOutside(wrapperRef, () => setIsOpen(false));
@@ -90,6 +95,7 @@ function Select({
   return (
     <SelectContext.Provider
       value={{
+        anchorName,
         mode: mode,
         onOpenChange: setIsOpen,
         onSelect: handleValueSelect,
@@ -100,6 +106,7 @@ function Select({
       <div
         className={cn("relative flex flex-col", className)}
         ref={wrapperRef}
+        style={{ anchorName, ...style } as React.CSSProperties}
         {...props}
       >
         {children}
@@ -209,9 +216,10 @@ function SelectTrigger({
 function SelectContent({
   children,
   className,
+  style,
   ...props
 }: React.ComponentProps<"div">) {
-  const { onOpenChange, open } = useSelectContext();
+  const { anchorName, onOpenChange, open } = useSelectContext();
   const isMobile = useIsMobile();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -263,20 +271,21 @@ function SelectContent({
 
   if (!open) return null;
 
-  const style = isMobile
+  const positionClass = isMobile
     ? "fixed bottom-0 left-0 w-full max-h-[30vh] rounded-b-none border-b-0"
-    : "absolute top-[110%] w-full max-h-[250px] shadow-md";
+    : cn(styles.list, "max-h-[250px] shadow-md");
 
   return (
     <div
       className={cn(
         "bg-input-background border rounded-md border-border overflow-y-auto z-50",
         "focus:outline-hidden",
-        style,
+        positionClass,
         className,
       )}
       ref={ref}
       role="listbox"
+      style={{ positionAnchor: anchorName, ...style } as React.CSSProperties}
       tabIndex={-1}
       {...props}
     >

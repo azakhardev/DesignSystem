@@ -10,6 +10,14 @@ import { useArgs } from "storybook/internal/preview-api";
 import { expect, screen, spyOn, waitFor } from "storybook/test";
 
 import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../Table";
+import {
   Dropdown,
   DropdownItem,
   DropdownMenu,
@@ -352,4 +360,46 @@ export const RadioSelection: Story = {
       </Dropdown>
     );
   },
+};
+
+/**
+ * The menu is drawn above its surroundings, so a table or another scrolling parent does not cut it off.
+ */
+export const InsideTable: Story = {
+  play: async function ({ canvas, userEvent }) {
+    await userEvent.click(canvas.getByRole("button"));
+    const option = canvas.getByRole("menuitem", { name: "Delete" });
+
+    // The point is covered by the option only if the table does not cut it off
+    const { height, left, top, width } = option.getBoundingClientRect();
+    const visible = document.elementFromPoint(left + width / 2, top + height / 2);
+    expect(option.contains(visible)).toBe(true);
+  },
+  render: () => (
+    <div className="w-96">
+      <Table>
+        <TableHeader>
+          <tr>
+            <TableHead>Name</TableHead>
+            <TableHead>Role</TableHead>
+          </tr>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>John</TableCell>
+            <TableCell>
+              <Dropdown className="w-fit">
+                <DropdownTrigger>Actions</DropdownTrigger>
+                <DropdownMenu>
+                  <DropdownItem>Edit</DropdownItem>
+                  <DropdownItem>Duplicate</DropdownItem>
+                  <DropdownItem>Delete</DropdownItem>
+                </DropdownMenu>
+              </Dropdown>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </div>
+  ),
 };

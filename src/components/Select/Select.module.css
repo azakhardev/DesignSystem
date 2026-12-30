@@ -1,0 +1,18 @@
+/* Fallback for browsers without anchor positioning; a scrolling parent can cut the list off */
+.list {
+  position: absolute;
+  top: 100%;
+  width: 100%;
+  margin-block: 0.25rem;
+}
+
+/* Fixed positioning keeps tables and other scrolling parents from cutting the list off */
+@supports (position-area: bottom) {
+  .list {
+    position: fixed;
+    top: anchor(bottom);
+    left: anchor(left);
+    width: anchor-size(width);
+    position-try-fallbacks: flip-block;
+  }
+}

@@ -21,7 +21,7 @@ function Table({
   ...props
 }: TableProps) {
   return (
-    <div className="w-full rounded-md border border-border overflow-hidden">
+    <div className="w-full rounded-md border border-border overflow-x-auto">
       <table
         className={cn(
           "w-full",

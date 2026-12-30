@@ -1,0 +1,108 @@
+/* Fallback for browsers without anchor positioning; a scrolling parent can cut the menu off */
+.menu {
+  position: absolute;
+}
+
+.menu[data-side="bottom"] {
+  top: 100%;
+  margin-block: 0.25rem;
+}
+
+.menu[data-side="top"] {
+  bottom: 100%;
+  margin-block: 0.25rem;
+}
+
+.menu[data-side="left"] {
+  right: 100%;
+  margin-inline: 0.25rem;
+}
+
+.menu[data-side="right"] {
+  left: 100%;
+  margin-inline: 0.25rem;
+}
+
+.menu:is([data-side="bottom"], [data-side="top"]) {
+  &[data-align="start"] {
+    left: 0;
+  }
+
+  &[data-align="center"] {
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  &[data-align="end"] {
+    right: 0;
+  }
+}
+
+.menu:is([data-side="left"], [data-side="right"]) {
+  &[data-align="start"] {
+    top: 0;
+  }
+
+  &[data-align="center"] {
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  &[data-align="end"] {
+    bottom: 0;
+  }
+}
+
+/* Fixed positioning keeps tables and other scrolling parents from cutting the menu off */
+@supports (position-area: bottom) {
+  .menu[data-side][data-align] {
+    position: fixed;
+    inset: auto;
+    translate: none;
+    position-area: var(--menu-side) var(--menu-align);
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+  }
+
+  .menu[data-side="bottom"] {
+    --menu-side: bottom;
+  }
+
+  .menu[data-side="top"] {
+    --menu-side: top;
+  }
+
+  .menu[data-side="left"] {
+    --menu-side: left;
+  }
+
+  .menu[data-side="right"] {
+    --menu-side: right;
+  }
+
+  .menu[data-align="center"] {
+    --menu-align: span-all;
+  }
+
+  .menu:is([data-side="bottom"], [data-side="top"]) {
+    &[data-align="start"] {
+      --menu-align: span-right;
+    }
+
+    &[data-align="end"] {
+      --menu-align: span-left;
+    }
+  }
+
+  .menu:is([data-side="left"], [data-side="right"]) {
+    &[data-align="start"] {
+      --menu-align: span-bottom;
+    }
+
+    &[data-align="end"] {
+      --menu-align: span-top;
+    }
+  }
+}

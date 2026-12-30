@@ -1,4 +1,3 @@
-import { cva, type VariantProps } from "class-variance-authority";
 import { CheckIcon, ChevronRightIcon, CircleDotIcon } from "lucide-react";
 import { createContext, use, useEffect, useId, useRef, useState } from "react";
 
@@ -6,8 +5,10 @@ import { useEscapeKey } from "../../hooks/useEscapeKey";
 import { useOnClickOutside } from "../../hooks/useOnClickOutside";
 import Slot from "../../lib/Slot";
 import { cn } from "../../lib/utils";
+import styles from "./Dropdown.module.css";
 
 type DropdownContextType = {
+  anchorName: string;
   id: string;
   open: boolean;
   onOpenChange: (v: boolean) => void;
@@ -36,11 +37,13 @@ function Dropdown({
   className,
   onOpenChange,
   open,
+  style,
   triggerAction = "click",
   ...props
 }: DropdownProps) {
   const [isOpen, setIsOpen] = useState<boolean>(open ?? false);
   const id = useId();
+  const anchorName = `--dropdown-${id.replace(/\W/g, "")}`;
 
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isControlled = open !== undefined;
@@ -76,6 +79,7 @@ function Dropdown({
   return (
     <DropdownContextType.Provider
       value={{
+        anchorName,
         id,
         onOpenChange: handleOpen,
         open: dropdownIsOpen,
@@ -86,6 +90,7 @@ function Dropdown({
         className={cn("relative flex flex-col gap-1", className)}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
+        style={{ anchorName, ...style } as React.CSSProperties}
         {...props}
       >
         {children}
@@ -205,43 +210,21 @@ function DropdownItem<T extends React.ElementType = "button">({
   );
 }
 
-const dropdownMenuVariants = cva(
-  "absolute flex flex-col p-1 gap-1 bg-surface rounded-sm border border-border shadow-sm z-20 min-w-max",
-  {
-    defaultVariants: {
-      position: "bottom-start",
-    },
-    variants: {
-      position: {
-        "bottom-center": "top-full left-1/2 -translate-x-1/2 mt-1",
-        "bottom-end": "top-full right-0 mt-1",
-        "bottom-start": "top-full left-0 mt-1",
-        "left-center": "right-full -translate-y-1/2 top-1/2 mr-1",
-        "left-end": "right-full -translate-y-full top-full mr-1",
-        "left-start": "right-full top-0 mr-1",
-        "right-center": "left-full -translate-y-1/2 top-1/2 ml-1",
-        "right-end": "left-full -translate-y-full top-full ml-1",
-        "right-start": "left-full top-0 ml-1",
-        "top-center": "bottom-full left-1/2 -translate-x-1/2 mb-1",
-        "top-end": "bottom-full right-0 mb-1",
-        "top-start": "bottom-full left-0 mb-1",
-      },
-    },
-  },
-);
-
-interface DropdownMenuProps
-  extends
-    React.ComponentProps<"div">,
-    VariantProps<typeof dropdownMenuVariants> {}
+interface DropdownMenuProps extends React.ComponentProps<"div"> {
+  /**
+   * Side of the trigger and alignment with it. Flips to the other side when there is no room.
+   */
+  position?: `${"bottom" | "left" | "right" | "top"}-${"center" | "end" | "start"}`;
+}
 
 function DropdownMenu({
   children,
   className,
-  position,
+  position = "bottom-start",
+  style,
   ...props
 }: DropdownMenuProps) {
-  const { id, onOpenChange, open } = useDropdown();
+  const { anchorName, id, onOpenChange, open } = useDropdown();
   const ref = useRef<HTMLDivElement>(null);
 
   useOnClickOutside(ref, (ev) => {
@@ -292,12 +275,21 @@ function DropdownMenu({
 
   if (!open) return null;
 
+  const [side, align] = position.split("-");
+
   return (
     <div
       aria-orientation="vertical"
-      className={cn(dropdownMenuVariants({ position }), className)}
+      className={cn(
+        "flex flex-col p-1 gap-1 bg-surface rounded-sm border border-border shadow-sm z-20 min-w-max",
+        styles.menu,
+        className,
+      )}
+      data-align={align}
+      data-side={side}
       ref={ref}
       role="menu"
+      style={{ positionAnchor: anchorName, ...style } as React.CSSProperties}
       tabIndex={-1}
       {...props}
     >

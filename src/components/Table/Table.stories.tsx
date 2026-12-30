@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 
 import {
   Table,
@@ -222,6 +223,42 @@ export const InlineEditing: Story = {
             <TableCell>
               <TableInput defaultValue="Timeout before request fails" />
             </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </div>
+  ),
+};
+
+/**
+ * A table wider than its container scrolls horizontally, for example on mobile.
+ * Set a minimum width on the table to keep its columns readable.
+ */
+export const WideContent: Story = {
+  args: {
+    className: "min-w-150",
+  },
+  play: async function ({ canvas }) {
+    const container = canvas.getByRole("table").parentElement!;
+
+    expect(container.scrollWidth).toBeGreaterThan(container.clientWidth);
+    expect(container).toHaveStyle({ overflowX: "auto" });
+  },
+  render: (args) => (
+    <div className="w-80">
+      <Table {...args}>
+        <TableHeader>
+          <tr>
+            <TableHead>Name</TableHead>
+            <TableHead>Role</TableHead>
+            <TableHead>Last login</TableHead>
+          </tr>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>John Doe</TableCell>
+            <TableCell>Administrator</TableCell>
+            <TableCell>30 December 2026</TableCell>
           </TableRow>
         </TableBody>
       </Table>
