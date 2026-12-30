@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { AlertTriangle, CheckCircle, Info, XCircle } from "lucide-react";
 import { expect, screen, waitFor, within } from "storybook/test";
 
 import { Button } from "../Button";
@@ -96,7 +95,6 @@ export const Default: Story = {
             toast({
               description: "A new software version is ready to install.",
               duration: 4000,
-              icon: <Info size={20} />,
               title: "Update Available",
               variant: "info",
             })
@@ -111,8 +109,8 @@ export const Default: Story = {
 };
 
 /**
- * Toasts come in four semantic variants. Each variant automatically applies
- * the correct background, text color, and progress bar accent color. However you can revrite the styles using the styles prop.
+ * Toasts come in four semantic variants. Each variant sets the icon and the accent color of the
+ * icon and progress bar. Pass `icon` to replace the default icon, or `null` to hide it.
  */
 export const Variants: Story = {
   args: {
@@ -122,57 +120,53 @@ export const Variants: Story = {
     return (
       <div className="flex flex-wrap gap-4">
         <Button
-          className="bg-[#0284C7] hover:bg-[#0284C7]/80 text-white"
           onClick={() =>
             toast({
               description: "Your profile has been viewed 12 times today.",
-              icon: <Info size={20} />,
               title: "Information",
               variant: "info",
             })
           }
+          variant="primary"
         >
           Info
         </Button>
 
         <Button
-          className="bg-[#16A34A] hover:bg-[#16A34A]/80 text-white"
           onClick={() =>
             toast({
               description: "Your changes have been saved successfully.",
-              icon: <CheckCircle size={20} />,
               title: "Success",
               variant: "success",
             })
           }
+          variant="success"
         >
           Success
         </Button>
 
         <Button
-          className="bg-[#D97706] hover:bg-[#D97706]/80 text-white"
           onClick={() =>
             toast({
               description: "Your subscription is about to expire in 3 days.",
-              icon: <AlertTriangle size={20} />,
               title: "Warning",
               variant: "warning",
             })
           }
+          variant="warning"
         >
           Warning
         </Button>
 
         <Button
-          className="bg-[#DC2626] hover:bg-[#DC2626]/80 text-white"
           onClick={() =>
             toast({
               description: "Failed to delete the project. Please try again.",
-              icon: <XCircle size={20} />,
               title: "Error",
               variant: "error",
             })
           }
+          variant="destructive"
         >
           Error
         </Button>
@@ -198,7 +192,6 @@ export const PauseOnHover: Story = {
               description:
                 "If you hover over me, I will stay on screen forever.",
               duration: 3000,
-              icon: <Info size={20} />,
               title: "Hover me quickly!",
               variant: "info",
             })
@@ -240,6 +233,48 @@ export const ToastLimit: Story = {
           }}
         >
           Spawns 5 Toasts (Limit: 3)
+        </Button>
+        <Toaster {...args} />
+      </div>
+    );
+  },
+};
+
+/**
+ * The `title` is optional. The toast can be closed with the keyboard, and focusing it stops the timer.
+ */
+export const WithoutTitle: Story = {
+  args: {
+    position: "top-center",
+  },
+  play: async function ({ canvasElement, userEvent }) {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: /save/i }),
+    );
+
+    const toastItem = await screen.findByRole("alert");
+    expect(toastItem).toHaveTextContent(/^Your changes could not be saved\.$/);
+    expect(toastItem.querySelector("svg")).toBeInTheDocument();
+
+    within(toastItem).getByRole("button", { name: /close/i }).focus();
+    await userEvent.keyboard("{Enter}");
+
+    await waitFor(() => {
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+  },
+  render: (args) => {
+    return (
+      <div>
+        <Button
+          onClick={() =>
+            toast({
+              description: "Your changes could not be saved.",
+              variant: "error",
+            })
+          }
+        >
+          Save
         </Button>
         <Toaster {...args} />
       </div>

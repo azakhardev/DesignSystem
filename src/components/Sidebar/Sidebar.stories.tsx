@@ -192,6 +192,10 @@ export const LinkItems: Story = {
     expect(link).toHaveAttribute("href", "#dashboard");
     expect(link).toHaveClass("flex", "bg-info-surface");
     expect(link.querySelector("svg")).toBeInTheDocument();
+
+    // The active item must not be larger, or the sidebar would jump when it changes
+    const [activeLink, inactiveLink] = canvas.getAllByRole("link");
+    await expect(activeLink.offsetHeight).toBe(inactiveLink.offsetHeight);
   },
   render: (args) => (
     <div className="flex h-screen w-full bg-app-background overflow-hidden">

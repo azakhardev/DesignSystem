@@ -1,7 +1,8 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react-hooks/set-state-in-effect */
 import { AnimatePresence, motion } from "framer-motion";
-import { X } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { Check, CircleAlert, Info, TriangleAlert, X } from "lucide-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -12,6 +13,9 @@ type ToastVariant = "success" | "error" | "warning" | "info";
 interface ToastData {
   description: string;
   duration?: number;
+  /**
+   * Replaces the default icon of the variant; `null` hides it.
+   */
   icon?: React.ReactNode;
   id: string;
   style?: React.CSSProperties;
@@ -68,7 +72,7 @@ function Toaster({
     "bottom-center": "bottom-0 flex-col-reverse items-center w-full",
     "bottom-left": "bottom-0 left-0 flex-col-reverse",
     "bottom-right": "bottom-0 right-0 flex-col-reverse",
-    "top-center": "top-0 flex-col items-center",
+    "top-center": "top-0 flex-col items-center w-full",
     "top-left": "top-0 left-0 flex-col w-full",
     "top-right": "top-0 right-0 flex-col",
   };
@@ -98,11 +102,14 @@ interface ToastItemProps extends React.ComponentProps<"div"> {
   onRemove: () => void;
 }
 
-const VARIANTS: Record<string, string> = {
-  error: "bg-[#DC2626] text-white",
-  info: "bg-[#0284C7] text-white",
-  success: "bg-[#16A34A] text-white",
-  warning: "bg-[#D97706] text-white",
+const VARIANTS: Record<
+  ToastVariant,
+  { bar: string; icon: LucideIcon; iconColor: string }
+> = {
+  error: { bar: "bg-error", icon: CircleAlert, iconColor: "text-error" },
+  info: { bar: "bg-info", icon: Info, iconColor: "text-info" },
+  success: { bar: "bg-success", icon: Check, iconColor: "text-success" },
+  warning: { bar: "bg-warning", icon: TriangleAlert, iconColor: "text-warning" },
 };
 
 function ToastItem({ data, onRemove }: ToastItemProps) {
@@ -127,6 +134,9 @@ function ToastItem({ data, onRemove }: ToastItemProps) {
     }
   };
 
+  const { bar, icon: DefaultIcon, iconColor } = VARIANTS[data.variant];
+  const icon = data.icon === undefined ? <DefaultIcon size={20} /> : data.icon;
+
   const a11yRole =
     data.variant === "error" || data.variant === "warning" ? "alert" : "status";
 
@@ -136,38 +146,38 @@ function ToastItem({ data, onRemove }: ToastItemProps) {
       aria-atomic="true"
       aria-live={a11yRole === "alert" ? "assertive" : "polite"}
       className={cn(
-        "w-72 sm:w-80 md:w-96 p-4 rounded-lg shadow-lg bg-surface relative overflow-hidden",
-        "flex flex-col gap-3 pointer-events-auto",
-        VARIANTS[data.variant],
+        "w-72 sm:w-80 md:w-96 p-4 pr-10 rounded-md border border-border shadow-lg bg-surface text-text",
+        "relative overflow-hidden flex flex-row items-start gap-3 pointer-events-auto",
       )}
-      exit={{ opacity: 0, scale: 0.5, y: -20 }}
-      initial={{ opacity: 0, scale: 0.5, y: -20 }}
+      exit={{ opacity: 0, scale: 0.95, y: -8 }}
+      initial={{ opacity: 0, scale: 0.95, y: -8 }}
       onFocus={handleMouseEnter}
       onMouseEnter={handleMouseEnter}
       role={a11yRole}
       style={data.style}
     >
-      <div className="flex flex-row gap-2 items-center justify-start pr-3">
-        {data.icon && data.icon}
-        <h4 className="font-bold ">{data.title}</h4>
+      {icon && <span className={cn("shrink-0", iconColor)}>{icon}</span>}
+      <div className="flex min-w-0 flex-col gap-1 text-sm">
+        {data.title && <p className="font-bold">{data.title}</p>}
+        <p className={cn("wrap-break-word", data.title && "text-text-secondary")}>
+          {data.description}
+        </p>
       </div>
-      <p className="pl-1">{data.description}</p>
 
-      <X
+      <button
         aria-label="Close toast"
-        className="hover:text-primary cursor-pointer absolute top-2 right-2 transition-colors"
-        onClick={() => onRemove()}
-        role="button"
-      />
+        className="absolute top-3 right-3 cursor-pointer rounded-sm p-1 text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-input-focus"
+        onClick={onRemove}
+        type="button"
+      >
+        <X size={16} />
+      </button>
 
       <AnimatePresence>
         {isTimerActive && (
           <motion.div
             animate={{ width: 0 }}
-            className={cn(
-              "bottom-0 left-0 absolute h-1.5",
-              "bg-white opacity-30",
-            )}
+            className={cn("absolute bottom-0 left-0 h-0.5", bar)}
             exit={{ opacity: 0, transition: { duration: 0.3 } }}
             initial={{ width: "100%" }}
             transition={{

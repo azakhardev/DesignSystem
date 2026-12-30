@@ -342,10 +342,11 @@ function SidebarItem({
       <TooltipTrigger asChild>
         <Comp
           className={cn(
-            "flex flex-row items-center gap-2 rounded-md p-2 transition-all",
+            // The transparent border keeps the size the same when the item becomes active
+            "flex flex-row items-center gap-2 rounded-md border border-transparent p-2 transition-all",
             "justify-start cursor-pointer hover:bg-info-surface",
             "focus:outline-none focus:bg-info-surface",
-            isActive && "border border-info-border bg-info-surface",
+            isActive && "border-info-border bg-info-surface",
             className,
           )}
           {...props}
